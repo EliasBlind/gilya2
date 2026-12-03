@@ -44,17 +44,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Read CLI name
-        id: cli
-        shell: bash
-        run: |
-          APP_NAME="$(tr -d '\r\n' < app-name.txt)"
-          if [[ ! "$APP_NAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]; then
-            echo 'Invalid app-name.txt' >&2
-            exit 1
-          fi
-          echo "name=$APP_NAME" >> "$GITHUB_OUTPUT"
-
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
         run: |
@@ -74,19 +63,18 @@ jobs:
         shell: bash
         env:
           BUILD_TARGET: ${{ matrix.target }}
-          APP_NAME: ${{ steps.cli.outputs.name }}
           ASSET_SUFFIX: ${{ matrix.asset }}
           BINARY_EXTENSION: ${{ matrix.extension }}
         run: |
           cargo build --release --locked --target "$BUILD_TARGET"
           cp "target/$BUILD_TARGET/release/cwrapper$BINARY_EXTENSION" \
-             "$APP_NAME-$ASSET_SUFFIX$BINARY_EXTENSION"
+             "gilya2-$ASSET_SUFFIX$BINARY_EXTENSION"
 
       - name: Upload release binary
         uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.asset }}
-          path: ${{ steps.cli.outputs.name }}-${{ matrix.asset }}${{ matrix.extension }}
+          path: gilya2-${{ matrix.asset }}${{ matrix.extension }}
           if-no-files-found: error
           retention-days: 1
 
@@ -112,8 +100,7 @@ jobs:
       - name: Generate SHA-256 checksums
         working-directory: dist
         run: |
-          APP_NAME="$(tr -d '\r\n' < app-name.txt)"
-          sha256sum "$APP_NAME-"* > SHA256SUMS
+          sha256sum gilya2-* > SHA256SUMS
 
       - name: Publish release assets
         env:

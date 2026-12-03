@@ -38,10 +38,18 @@ fetch() {
 fetch "${RELEASE_BASE}/app-name.txt" "${TMP_DIR}/app-name.txt" || \
   fail "не удалось получить app-name.txt из последнего GitHub Release"
 APP_NAME="$(tr -d '\r\n' < "${TMP_DIR}/app-name.txt")"
-[[ "$APP_NAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]] || \
-  fail 'app-name.txt содержит недопустимое имя команды'
+# Permit UTF-8 letters (including Cyrillic) mixed with ASCII letters/digits, _ and -.
+# Remove UTF-8 bytes before checking the remaining ASCII characters.
+BOM=$'\xEF\xBB\xBF'
+APP_NAME="${APP_NAME#"$BOM"}"
+ASCII_PART="$(printf '%s' "$APP_NAME" | LC_ALL=C tr -d '\200-\377')"
+[[ -n "$APP_NAME" && "$ASCII_PART" =~ ^[A-Za-z0-9_-]*$ ]] || \
+  fail 'app-name.txt: допустимы буквы, цифры, _ и -; пробелы запрещены'
+printf '%s' "$APP_NAME" | iconv -f UTF-8 -t UTF-8 >/dev/null 2>&1 || \
+  fail 'app-name.txt должен быть сохранён в кодировке UTF-8'
 
-ASSET_FILE="${APP_NAME}-${ASSET}"
+# Release asset names stay ASCII; the installed command keeps APP_NAME exactly.
+ASSET_FILE="gilya2-${ASSET}"
 fetch "${RELEASE_BASE}/${ASSET_FILE}" "${TMP_DIR}/${ASSET_FILE}" || \
   fail "не найден бинарник ${ASSET_FILE}. Сначала опубликуйте GitHub Release с тегом v*"
 fetch "${RELEASE_BASE}/SHA256SUMS" "${TMP_DIR}/SHA256SUMS" || \

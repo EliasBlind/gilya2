@@ -4,9 +4,10 @@ $Repository = 'EliasBlind/gilya2'
 $ReleaseBase = "https://github.com/$Repository/releases/latest/download"
 
 try {
-    $AppName = ([string](Invoke-RestMethod -Uri "$ReleaseBase/app-name.txt")).Trim()
-    if ($AppName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') {
-        throw 'app-name.txt содержит недопустимое имя команды.'
+    $AppName = ([string](Invoke-RestMethod -Uri "$ReleaseBase/app-name.txt")).Trim().Trim([char]0xFEFF)
+    # .NET Unicode categories allow mixed Cyrillic/Latin command names.
+    if ($AppName -notmatch '^[\p{L}\p{N}][\p{L}\p{N}_-]*$') {
+        throw 'app-name.txt: разрешены буквы, цифры, _ и -; пробелы запрещены.'
     }
 
     $Architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
@@ -16,7 +17,8 @@ try {
         default { throw "Неподдерживаемая архитектура Windows: $Architecture" }
     }
 
-    $Asset = "$AppName-windows-$ArchSuffix.exe"
+    # Release asset names stay ASCII; the installed executable uses $AppName.
+    $Asset = "gilya2-windows-$ArchSuffix.exe"
     $TempDir = Join-Path $env:TEMP ([guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $TempDir -Force | Out-Null
 
