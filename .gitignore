@@ -1,0 +1,12 @@
+# IDE
+.vscode/
+.idea/
+
+/target
+
+**/*.rs.bk
+
+*.dSYM/
+*.pdb
+
+.env
