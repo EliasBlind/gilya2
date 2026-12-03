@@ -152,6 +152,36 @@ fn push_lines(file_name: &str, text: &str, added: bool, changes: &mut Vec<Change
     }
 }
 
+fn is_single_character_deletion(old: &str, new: &str) -> bool {
+    if old.chars().count() != new.chars().count().saturating_add(1) {
+        return false;
+    }
+
+    let mut old_chars = old.chars().peekable();
+    let mut new_chars = new.chars().peekable();
+    let mut skipped = false;
+
+    while let Some(&new_char) = new_chars.peek() {
+        match old_chars.peek() {
+            Some(&old_char) if old_char == new_char => {
+                old_chars.next();
+                new_chars.next();
+            }
+            Some(_) if !skipped => {
+                old_chars.next();
+                skipped = true;
+            }
+            _ => return false,
+        }
+    }
+
+    if !skipped {
+        old_chars.next();
+    }
+
+    old_chars.next().is_none()
+}
+
 fn diff_text(file_name: &str, old: &str, new: &str, changes: &mut Vec<Change>) {
     let old_lines: Vec<(usize, &str)> = old
         .lines()
@@ -239,7 +269,7 @@ fn diff_text(file_name: &str, old: &str, new: &str, changes: &mut Vec<Change>) {
                 number_string: (old_line_number + 1).min(i32::MAX as usize) as i32,
                 added: false,
             });
-            if old_line != new_line {
+            if old_line != new_line && !is_single_character_deletion(old_line, new_line) {
                 changes.push(Change {
                     file_name: file_name.to_owned(),
                     correct_string: new_line.to_owned(),
