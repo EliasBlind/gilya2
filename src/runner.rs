@@ -36,7 +36,7 @@ fn monitor_right_alt(stop: &AtomicBool, changes: &[Change]) {
     let mut right_alt_was_down = false;
 
     while !stop.load(Ordering::Acquire) {
-        if let Some(is_down) = right_alt_is_down(&mut keyboard) {
+        if let Some(is_down) = hotkey_is_down(&mut keyboard) {
             if is_down && !right_alt_was_down {
                 cli::write(changes);
                 return;
@@ -55,18 +55,28 @@ fn create_keyboard_state() -> Option<DeviceState> {
     if env::var_os("DISPLAY").is_none() {
         return None;
     }
-
     std::panic::catch_unwind(DeviceState::new).ok()
 }
 
-fn right_alt_is_down(keyboard: &mut Option<DeviceState>) -> Option<bool> {
+fn hotkey_is_down(keyboard: &mut Option<DeviceState>) -> Option<bool> {
     let result = {
         let state = keyboard.as_ref()?;
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| state.get_keys()))
+        std::panic::catch_unwind(
+            std::panic::AssertUnwindSafe(|| state.get_keys())
+        )
     };
 
     match result {
-        Ok(keys) => Some(keys.contains(&Keycode::RControl)),
+        Ok(keys) => {
+            #[cfg(target_os = "macos")]
+            let pressed = keys.contains(&Keycode::RControl)
+                || keys.contains(&Keycode::RCommand);
+
+            #[cfg(not(target_os = "macos"))]
+            let pressed = keys.contains(&Keycode::RControl);
+
+            Some(pressed)
+        }
         Err(_) => {
             *keyboard = None;
             None
