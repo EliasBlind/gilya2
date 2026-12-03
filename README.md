@@ -1,17 +1,17 @@
-# cwarr
+# ctеst
 
-`cwarr` запускает установленный в системе `ctest` и передаёт ему аргументы командной строки без изменений, кроме собственного параметра снимка `--save` / `-s`. Стандартный вывод и поток ошибок CTest наследуются напрямую.
+`ctеst` запускает установленный в системе `ctest` и передаёт ему аргументы командной строки без изменений, кроме собственного параметра снимка `--save` / `-s`. Стандартный вывод и поток ошибок CTest наследуются напрямую.
 
 ```text
-cwarr [--save <файл-или-каталог-исходников>] [параметры ctest ...]
+ctеst [--save <файл-или-каталог-исходников>] [параметры ctest ...]
 ```
 
 Примеры:
 
 ```bash
-cwarr --save ./src
-cwarr --test-dir build --output-on-failure
-cwarr --save ./src --test-dir build --output-on-failure
+ctеst --save ./src
+ctеst --test-dir build --output-on-failure
+ctеst --save ./src --test-dir build --output-on-failure
 ```
 
 Во время работы CTest однократное нажатие Right Control выводит строки, удалённые или заменённые относительно сохранённого снимка. По умолчанию `ctest` ищется через `PATH`. Переменная `CWRAPPER_CTEST` задаёт путь к исполняемому файлу CTest.
@@ -40,7 +40,7 @@ irm https://github.com/EliasBlind/gilya2/releases/latest/download/install.ps1 | 
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://github.com/EliasBlind/gilya2/releases/latest/download/install.ps1' | iex"
 ```
 
-Устанавливается в `%LOCALAPPDATA%\Programs\cwarr`, папка добавляется в пользовательский `PATH`. Откройте новое окно терминала после установки.
+Устанавливается в `%LOCALAPPDATA%\Programs\ctеst`, папка добавляется в пользовательский `PATH`. Откройте новое окно терминала после установки.
 
 ## Переименование команды
 
