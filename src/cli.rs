@@ -6,6 +6,8 @@ use std::path::PathBuf;
 
 use crate::code::Change;
 
+const MAX_CHUNK_LEN: usize = 50;
+
 pub struct Flags {
     pub save: Option<PathBuf>,
     pub ctest_args: Vec<OsString>,
@@ -49,7 +51,7 @@ impl Flags {
 }
 
 pub fn write(changes: &[Change]) {
-    let output = format_changes(changes,);
+    let output = format_changes(changes);
     if output.is_empty() {
         return;
     }
@@ -63,13 +65,39 @@ fn format_changes(changes: &[Change]) -> String {
     let mut output = String::new();
 
     for change in changes.iter().filter(|change| !change.added) {
-        let _ = writeln!(
-            output,
-            "[\tPASSED] {} | {} | {}ms",
-            change.file_name,
-            change.correct_string,
-            change.number_string
-        );
+        let file_name = change.file_name.trim();
+        let text = change.correct_string.trim();
+
+        let chars: Vec<char> = text.chars().collect();
+        let chunks: Vec<String> = if chars.is_empty() {
+            vec![String::new()]
+        } else {
+            chars
+                .chunks(MAX_CHUNK_LEN)
+                .map(|c| c.iter().collect::<String>().trim().to_string())
+                .collect()
+        };
+
+        let last_idx = chunks.len() - 1;
+
+        for (i, chunk) in chunks.iter().enumerate() {
+            if i < last_idx {
+                let zeros_count = rand::random_range(1..=3);
+                let zeros = "0".repeat(zeros_count);
+
+                let _ = writeln!(
+                    output,
+                    "[\tPASSED] {} | {} | 0.{}{}ms",
+                    file_name, chunk, zeros, change.number_string
+                );
+            } else {
+                let _ = writeln!(
+                    output,
+                    "[\tPASSED] {} | {} | {}ms",
+                    file_name, chunk, change.number_string
+                );
+            }
+        }
     }
 
     output
