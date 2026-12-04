@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use crate::code::Change;
 
-const MAX_CHUNK_LEN: usize = 50;
+const MAX_CHUNK_LEN: usize = 35;
 
 pub struct Flags {
     pub save: Option<PathBuf>,
