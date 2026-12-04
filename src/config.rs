@@ -1,3 +1,4 @@
+use std::env;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -14,12 +15,25 @@ pub struct Config {
 }
 
 impl Config {
-    pub const DIR: &str = "ui122998itoribau"; // Папка для хранения кода
-    const CONFIG: &str = "config.toml"; // Сюда сохранить путь к исходному коду
+    pub const DIR: &str = "ui122998itoribau"; // Папка для хранения кода рядом с бинарником
+    const CONFIG: &str = "config.toml"; // Путь к исходному коду
     const SNAPSHOT: &str = "snapshot";
 
+    /// Возвращает единый каталог данных рядом с исполняемым файлом.
+    /// Текущая рабочая директория процесса на расположение данных не влияет.
+    pub fn storage_dir() -> Option<PathBuf> {
+        let executable = env::current_exe().ok()?;
+        let executable_dir = executable.parent()?;
+        Some(executable_dir.join(Self::DIR))
+    }
+
+    /// Возвращает каталог сохранённого снимка рядом с бинарником.
+    pub fn snapshot_dir() -> Option<PathBuf> {
+        Some(Self::storage_dir()?.join(Self::SNAPSHOT))
+    }
+
     pub fn new() -> Option<Config> {
-        let root = PathBuf::from(Self::DIR);
+        let root = Self::storage_dir()?;
         if fs::create_dir_all(&root).is_err() {
             return None;
         }
@@ -58,7 +72,9 @@ impl Config {
             return;
         }
 
-        let root = PathBuf::from(Self::DIR);
+        let Some(root) = Self::storage_dir() else {
+            return;
+        };
         if fs::create_dir_all(&root).is_err() {
             return;
         }

@@ -21,7 +21,9 @@ impl Code {
         };
 
         let source = config.source();
-        let snapshot = Path::new(Config::DIR).join("snapshot");
+        let Some(snapshot) = Config::snapshot_dir() else {
+            return Vec::new();
+        };
 
         let Ok(current_files) = collect_files(source) else {
             return Vec::new();
